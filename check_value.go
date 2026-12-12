@@ -44,7 +44,7 @@ func Good[V comparable](v V) {
 func Fine[V comparable](v V) {
 	var zero V
 	if v == zero {
-		panic(errors.New("SHOULD BE Fine BUT IS ZERO"))
+		panic(errors.New("SHOULD BE FINE BUT IS ZERO"))
 	}
 }
 

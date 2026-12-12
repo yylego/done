@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/yylego/done"
@@ -11,8 +12,8 @@ func main() {
 	// 经典方式：使用显式验证检查结果
 	WithClassicErrorHandling()
 
-	// Compact approach: use done.P2 to reduce boilerplate
-	// 紧凑方式：使用 done.P2 减少样板代码
+	// Compact approach: use done.VPE(...).Full() to reduce boilerplate
+	// 紧凑方式：使用 done.VPE(...).Full() 减少样板代码
 	WithCompactErrorHandling()
 }
 
@@ -21,26 +22,31 @@ func main() {
 // WithClassicErrorHandling 展示经典的显式检查验证。
 // 优点：显式且清晰；缺点：代码冗长。
 func WithClassicErrorHandling() {
-	account, config, err := fetchAccountAndConfig()
+	account, err := fetchAccount()
 	if err != nil {
 		panic(err) // Check each step // 检查每个步骤
 	}
 	if account == nil {
-		panic("account is nil") // Validate account exists // 验证账户存在
+		panic(errors.New("account is nil")) // Validate account exists // 验证账户存在
+	}
+	config, err := fetchConfig()
+	if err != nil {
+		panic(err) // Check each step // 检查每个步骤
 	}
 	if config == nil {
-		panic("config is nil") // Validate config exists // 验证配置存在
+		panic(errors.New("config is nil")) // Validate config exists // 验证配置存在
 	}
 	fmt.Println(account, config) // Print both account and config // 打印账户和配置
 }
 
-// WithCompactErrorHandling uses done.P2 to simplify validation.
+// WithCompactErrorHandling uses done.VPE(...).Full() to shorten validation.
 // Pros: Concise code; Cons: Validation is implicit.
-// WithCompactErrorHandling 使用 done.P2 简化验证。
+// WithCompactErrorHandling 使用 done.VPE(...).Full() 简化验证。
 // 优点：代码简洁；缺点：验证是隐式的。
 func WithCompactErrorHandling() {
-	account, config := done.P2(fetchAccountAndConfig()) // done.P2 handles checks // done.P2 处理检查
-	fmt.Println(account, config)                        // Print both account and config // 打印账户和配置
+	account := done.VPE(fetchAccount()).Full() // Checks the error, and that the result is not nil // 检查错误和指针
+	config := done.VPE(fetchConfig()).Full()   // Checks the error, and that the result is not nil // 检查错误和指针
+	fmt.Println(account, config)               // Print both account and config // 打印账户和配置
 }
 
 // ----------------------------------------------------------------------
@@ -58,14 +64,24 @@ type Account struct {
 // Config represents configuration settings.
 // Config 表示配置设置。
 type Config struct {
-	Timeout int    // Timeout in seconds // 超时时间（秒）
-	Region  string // Service region // 服务区域
+	Timeout int // Timeout in seconds // 超时时间（秒）
+	Retries int // Retries on failure // 失败重试次数
 }
 
-// fetchAccountAndConfig simulates fetching account and config data.
-// fetchAccountAndConfig 模拟获取账户和配置数据。
-func fetchAccountAndConfig() (*Account, *Config, error) {
-	account := &Account{ID: 1, Name: "Alice"}
-	config := &Config{Timeout: 30, Region: "us-west"}
-	return account, config, nil
+// fetchAccount simulates fetching account data.
+// fetchAccount 模拟获取账户数据。
+func fetchAccount() (*Account, error) {
+	return &Account{
+		ID:   1,
+		Name: "Alice",
+	}, nil
+}
+
+// fetchConfig simulates fetching config data.
+// fetchConfig 模拟获取配置数据。
+func fetchConfig() (*Config, error) {
+	return &Config{
+		Timeout: 30,
+		Retries: 3,
+	}, nil
 }

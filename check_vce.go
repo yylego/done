@@ -5,10 +5,8 @@ import "github.com/pkg/errors"
 // Vce wraps a comparable value and an error with validation methods.
 // Embeds Ve to provide basic error handling methods.
 // Vce 封装一个可比较值和一个错误，配合验证方法。
-// 嵌入 Ve 来提供基础错误处理方法。
+// 通过内嵌 Ve 提供基础错误处理方法。
 type Vce[V comparable] struct {
-	V V
-	E error
 	*Ve[V]
 }
 
@@ -18,8 +16,6 @@ type Vce[V comparable] struct {
 // 接受两个参数：可比较值和错误接口。
 func VCE[V comparable](val V, err error) *Vce[V] {
 	return &Vce[V]{
-		V:  val,
-		E:  err,
 		Ve: VE[V](val, err),
 	}
 }
@@ -27,57 +23,57 @@ func VCE[V comparable](val V, err error) *Vce[V] {
 // Sure ensures no error and value is not zero, then returns the value.
 // Sure 确保无错误且值非零，然后返回值。
 func (a *Vce[V]) Sure() V {
-	return Sure(a.Done())
+	return Sure(a.checkDone(2))
 }
 
 // Nice ensures no error and value is not zero, then returns the value.
 // Nice 确保无错误且值非零，然后返回值。
 func (a *Vce[V]) Nice() V {
-	return Nice(a.Done())
+	return Nice(a.checkDone(2))
 }
 
 // Good ensures no error and value is not zero.
 // Good 确保无错误且值非零。
 func (a *Vce[V]) Good() {
-	Good(a.Done())
+	Good(a.checkDone(2))
 }
 
 // Fine ensures no error and value is not zero.
 // Fine 确保无错误且值非零。
 func (a *Vce[V]) Fine() {
-	Fine(a.Done())
+	Fine(a.checkDone(2))
 }
 
 // Safe ensures no error and value is not zero.
 // Safe 确保无错误且值非零。
 func (a *Vce[V]) Safe() {
-	Safe(a.Done())
+	Safe(a.checkDone(2))
 }
 
 // Zero ensures no error and value is zero.
 // Zero 确保无错误且值是零值。
 func (a *Vce[V]) Zero() {
-	Zero(a.Done())
+	Zero(a.checkDone(2))
 }
 
 // None ensures no error and value is zero.
 // None 确保无错误且值是零值。
 func (a *Vce[V]) None() {
-	None(a.Done())
+	None(a.checkDone(2))
 }
 
 // Same ensures no error and value equals the given value.
 // Same 确保无错误且值等于给定值。
 func (a *Vce[V]) Same(v V) {
-	if x := a.Done(); x != v {
+	if x := a.checkDone(2); x != v {
 		panic(errors.New("SHOULD BE SAME BUT IS DIFFERENT"))
 	}
 }
 
-// Diff ensures no error and value is not equal to the given value.
+// Diff ensures no error and a value that differs from the given value.
 // Diff 确保无错误且值不等于给定值。
 func (a *Vce[V]) Diff(v V) {
-	if x := a.Done(); x == v {
+	if x := a.checkDone(2); x == v {
 		panic(errors.New("SHOULD BE DIFFERENT BUT IS SAME"))
 	}
 }
@@ -85,7 +81,7 @@ func (a *Vce[V]) Diff(v V) {
 // Is ensures no error and value equals the given value.
 // Is 确保无错误且值等于给定值。
 func (a *Vce[V]) Is(v V) {
-	if x := a.Done(); x != v {
+	if x := a.checkDone(2); x != v {
 		panic(errors.New("SHOULD BE SAME BUT IS DIFFERENT"))
 	}
 }
@@ -93,15 +89,15 @@ func (a *Vce[V]) Is(v V) {
 // Equals ensures no error and value equals the given value.
 // Equals 确保无错误且值等于给定值。
 func (a *Vce[V]) Equals(v V) {
-	if x := a.Done(); x != v {
+	if x := a.checkDone(2); x != v {
 		panic(errors.New("SHOULD BE SAME BUT IS DIFFERENT"))
 	}
 }
 
-// Different ensures no error and value is not equal to the given value.
+// Different ensures no error and a value that differs from the given value.
 // Different 确保无错误且值不等于给定值。
 func (a *Vce[V]) Different(v V) {
-	if x := a.Done(); x == v {
+	if x := a.checkDone(2); x == v {
 		panic(errors.New("SHOULD BE DIFFERENT BUT IS SAME"))
 	}
 }

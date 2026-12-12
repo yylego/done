@@ -1,56 +1,52 @@
 package done
 
 import (
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 )
 
-// TestVpe_Sure tests the Sure method ensures pointer is not nil and returns it.
-// TestVpe_Sure 测试 Sure 方法确保指针非 nil 并返回指针。
-func TestVpe_Sure(t *testing.T) {
-	run := func() (*int32, error) {
-		num := int32(100)
-		return &num, nil
-	}
-	p := VPE(run()).Sure()
-	t.Log(*p)
-	require.Equal(t, int32(100), *p)
-}
-
-// TestVpe_Nice tests the Nice method ensures pointer is not nil and returns it.
-// TestVpe_Nice 测试 Nice 方法确保指针非 nil 并返回指针。
-func TestVpe_Nice(t *testing.T) {
-	type exampleType struct {
-		num int64
-	}
-
-	run := func() (*exampleType, error) {
-		return &exampleType{num: 200}, nil
-	}
-	p := VPE(run()).Sure()
-	t.Log(p)
-	require.Equal(t, int64(200), p.num)
-}
-
-// TestVpe_None tests the None method ensures pointer is nil.
-// TestVpe_None 测试 None 方法确保指针是 nil。
-func TestVpe_None(t *testing.T) {
-	run := func() (*int64, error) {
-		return nil, nil
-	}
-	VPE(run()).None()
-}
-
-// TestVpe_Full tests the Full method ensures pointer is not nil and returns it.
-// TestVpe_Full 测试 Full 方法确保指针非 nil 并返回指针。
+// TestVpe_Full checks the methods that need a non-nil pointer
+// TestVpe_Full 检查要求指针非 nil 的各方法
 func TestVpe_Full(t *testing.T) {
-	type exampleType struct {
-		Value int64
-	}
-	run := func() (*exampleType, error) {
-		return &exampleType{Value: 666}, nil
-	}
-	res := VPE(run()).Full()
-	require.Equal(t, int64(666), res.Value)
+	t.Run("case-1", func(t *testing.T) {
+		require.Equal(t, "example.com", VPE(url.Parse("https://example.com/a")).Sure().Host)
+		require.Equal(t, "example.com", VPE(url.Parse("https://example.com/a")).Nice().Host)
+		require.Equal(t, "example.com", VPE(url.Parse("https://example.com/a")).Full().Host)
+		VPE(url.Parse("https://example.com/a")).Good()
+		VPE(url.Parse("https://example.com/a")).Fine()
+		VPE(url.Parse("https://example.com/a")).Safe()
+	})
+
+	// A function can return a nil pointer without an error, such as when no record is found
+	// 函数可能返回 nil 指针而不返回错误，比如没找到记录
+	t.Run("case-2", func(t *testing.T) {
+		find := func() (*url.URL, error) { return nil, nil }
+
+		require.PanicsWithError(t, "SHOULD BE SURE BUT IS ZERO", func() { VPE(find()).Sure() })
+		require.PanicsWithError(t, "SHOULD BE NICE BUT IS ZERO", func() { VPE(find()).Nice() })
+		require.PanicsWithError(t, "SHOULD BE FULL BUT IS NULL", func() { VPE(find()).Full() })
+		require.PanicsWithError(t, "SHOULD BE GOOD BUT IS ZERO", func() { VPE(find()).Good() })
+		require.PanicsWithError(t, "SHOULD BE FINE BUT IS ZERO", func() { VPE(find()).Fine() })
+		require.PanicsWithError(t, "SHOULD BE SAFE BUT IS ZERO", func() { VPE(find()).Safe() })
+	})
+}
+
+// TestVpe_Null checks the methods that need a nil pointer
+// TestVpe_Null 检查要求指针为 nil 的各方法
+func TestVpe_Null(t *testing.T) {
+	t.Run("case-1", func(t *testing.T) {
+		find := func() (*url.URL, error) { return nil, nil }
+
+		VPE(find()).Zero()
+		VPE(find()).None()
+		VPE(find()).Null()
+	})
+
+	t.Run("case-2", func(t *testing.T) {
+		require.PanicsWithError(t, "SHOULD BE ZERO BUT NOT ZERO", func() { VPE(url.Parse("https://example.com/a")).Zero() })
+		require.PanicsWithError(t, "SHOULD BE NONE BUT NOT NONE", func() { VPE(url.Parse("https://example.com/a")).None() })
+		require.PanicsWithError(t, "SHOULD BE NULL BUT IS FULL", func() { VPE(url.Parse("https://example.com/a")).Null() })
+	})
 }

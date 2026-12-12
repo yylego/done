@@ -1,9 +1,13 @@
+<!-- TEMPLATE (EN) BEGIN: BADGES -->
+
 [![GitHub Workflow Status (branch)](https://img.shields.io/github/actions/workflow/status/yylego/done/release.yml?branch=main&label=BUILD)](https://github.com/yylego/done/actions/workflows/release.yml?query=branch%3Amain)
 [![GoDoc](https://pkg.go.dev/badge/github.com/yylego/done)](https://pkg.go.dev/github.com/yylego/done)
 [![Coverage Status](https://img.shields.io/coveralls/github/yylego/done/main.svg)](https://coveralls.io/github/yylego/done?branch=main)
-[![Supported Go Versions](https://img.shields.io/badge/Go-1.22%2C%201.23%2C%201.24%2C%201.25-lightgrey.svg)](https://github.com/yylego/done)
+[![Supported Go Versions](https://img.shields.io/badge/Go-1.22%2B-lightgrey.svg)](https://go.dev/)
 [![GitHub Release](https://img.shields.io/github/release/yylego/done.svg)](https://github.com/yylego/done/releases)
 [![Go Report Card](https://goreportcard.com/badge/github.com/yylego/done)](https://goreportcard.com/report/github.com/yylego/done)
+
+<!-- TEMPLATE (EN) CLOSE: BADGES -->
 
 # Done - Simple Error Handling in Go
 
@@ -26,10 +30,12 @@ done.Done(run())
 ---
 
 <!-- TEMPLATE (EN) BEGIN: LANGUAGE NAVIGATION -->
+
 ## CHINESE README
 
 [中文说明](README.zh.md)
-<!-- TEMPLATE (EN) END: LANGUAGE NAVIGATION -->
+
+<!-- TEMPLATE (EN) CLOSE: LANGUAGE NAVIGATION -->
 
 ---
 
@@ -108,10 +114,12 @@ func WithChainedErrorHandling() string {
 // WithCompactChainedHandling shows the most compact form of chained validation.
 // Pros: Concise code; Cons: Debugging is challenging.
 func WithCompactChainedHandling() string {
-	return done.VCE(done.VCE(done.VCE(
-		NewService(),
-	).Nice().GetClient(),
-	).Nice().GetResponse(),
+	return done.VCE(
+		done.VCE(
+			done.VCE(
+				NewService(),
+			).Nice().GetClient(),
+		).Nice().GetResponse(),
 	).Nice().Message
 }
 
@@ -212,12 +220,13 @@ func parseNum(text string) (int64, error) {
 
 ### Pointer Validation
 
-This example demonstrates using done.P2 to validate and extract multiple pointer results.
+This example demonstrates using done.VPE(...).Full() to check the error and ensure the result is not nil.
 
 ```go
 package main
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/yylego/done"
@@ -227,31 +236,36 @@ func main() {
 	// Classic approach: check results with explicit validation
 	WithClassicErrorHandling()
 
-	// Compact approach: use done.P2 to reduce boilerplate
+	// Compact approach: use done.VPE(...).Full() to reduce boilerplate
 	WithCompactErrorHandling()
 }
 
 // WithClassicErrorHandling demonstrates classic validation with explicit checks.
 // Pros: Explicit and distinct; Cons: Verbose code.
 func WithClassicErrorHandling() {
-	account, config, err := fetchAccountAndConfig()
+	account, err := fetchAccount()
 	if err != nil {
 		panic(err) // Check each step
 	}
 	if account == nil {
-		panic("account is nil") // Validate account exists
+		panic(errors.New("account is nil")) // Validate account exists
+	}
+	config, err := fetchConfig()
+	if err != nil {
+		panic(err) // Check each step
 	}
 	if config == nil {
-		panic("config is nil") // Validate config exists
+		panic(errors.New("config is nil")) // Validate config exists
 	}
 	fmt.Println(account, config) // Print both account and config
 }
 
-// WithCompactErrorHandling uses done.P2 to streamline validation.
+// WithCompactErrorHandling uses done.VPE(...).Full() to streamline validation.
 // Pros: Concise code; Cons: Validation is implicit.
 func WithCompactErrorHandling() {
-	account, config := done.P2(fetchAccountAndConfig()) // done.P2 handles checks
-	fmt.Println(account, config)                        // Print both account and config
+	account := done.VPE(fetchAccount()).Full() // Checks the error, and that the result is not nil
+	config := done.VPE(fetchConfig()).Full()   // Checks the error, and that the result is not nil
+	fmt.Println(account, config)               // Print both account and config
 }
 
 // Account represents an account in the system.
@@ -262,15 +276,24 @@ type Account struct {
 
 // Config represents configuration settings.
 type Config struct {
-	Timeout int    // Timeout in seconds
-	Region  string // Service region
+	Timeout int // Timeout in seconds
+	Retries int // Retries on failure
 }
 
-// fetchAccountAndConfig simulates fetching account and config data.
-func fetchAccountAndConfig() (*Account, *Config, error) {
-	account := &Account{ID: 1, Name: "Alice"}
-	config := &Config{Timeout: 30, Region: "us-west"}
-	return account, config, nil
+// fetchAccount simulates fetching account data.
+func fetchAccount() (*Account, error) {
+	return &Account{
+		ID:   1,
+		Name: "Alice",
+	}, nil
+}
+
+// fetchConfig simulates fetching config data.
+func fetchConfig() (*Config, error) {
+	return &Config{
+		Timeout: 30,
+		Retries: 3,
+	}, nil
 }
 ```
 
@@ -280,50 +303,58 @@ func fetchAccountAndConfig() (*Account, *Config, error) {
 
 ## Core Types
 
-| Type                    | Description                                                                  |
-|-------------------------|------------------------------------------------------------------------------|
-| **`Ve[V any]`**         | Wraps any value with error. Provides `Done`, `Must`, `Soft` to handle errors |
-| **`Vpe[V any]`**        | Wraps pointer with error. Validates non-nil with `Sure`, `Nice`, `Full` |
+| Type                    | Description                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| **`Ve[V any]`**         | Wraps any value with error. Provides `Done`, `Must`, `Soft` to handle errors      |
+| **`Vpe[V any]`**        | Wraps pointer with error. Validates non-nil with `Sure`, `Nice`, `Full`           |
 | **`Vce[V comparable]`** | Wraps comparable value with error. Compares values using `Same`, `Diff`, `Equals` |
-| **`Vbe`**               | Wraps boolean with error. Asserts true/false with `TRUE`, `FALSE`, `OK`, `NO` |
+| **`Vse`**               | Wraps string with error. Checks content with `HasPrefix`, `HasSuffix`, `Contains` |
+| **`Vne[V numType]`**    | Wraps number with error. Compares size with `Gt`, `Lt`, `Gte`, `Lte`              |
+| **`Vbe`**               | Wraps boolean with error. Asserts true/false with `TRUE`, `FALSE`, `OK`, `NO`     |
 | **`Vae[V any]`**        | Wraps slice with error. Checks emptiness and length with `Some`, `Have`, `Length` |
-| **`Vme[K, V]`**         | Wraps map with error. Validates size and content with `Nice`, `Size`, `Len` |
+| **`Vme[K, V]`**         | Wraps map with error. Validates size and content with `Nice`, `Size`, `Len`       |
 
 ---
 
 ## Core Functions
 
-| Function   | Description                                    |
-|------------|------------------------------------------------|
-| **`Done`** | Panics with logging if error exists |
-| **`Must`** | Ensures error is nil, returns value on success |
-| **`Soft`** | Logs warning without panic, continues execution |
-| **`Fata`** | Logs fatal error and terminates program |
+| Function   | Description                                                                             |
+| ---------- | --------------------------------------------------------------------------------------- |
+| **`Done`** | Logs and panics with that same error if error exists, so `recover()` gets it back as is |
+| **`Must`** | Logs and panics with the same error when non-nil, like `Done`; otherwise does nothing   |
+| **`Soft`** | Logs warning without panic, continues execution                                         |
+| **`Fata`** | Logs the error and terminates the process when an error exists                          |
+
+### Panic Outcome
+
+- **The error is not nil**: done writes a PANIC log that points at the line that uses it, then panics with that same error.
+- **The value does not match**: done panics with an error that says what is wrong, such as `SHOULD BE NICE BUT IS ZERO`. `Equals`, `HasPrefix`, `HasSuffix` and `Contains` of `Vse` write a PANIC log too; the rest of the checks write no log.
+- The messages of `Vse` and `Vne` include the value. To check sensitive values, use `mustsecret` from [must](https://github.com/yylego/must), which leaves them out.
 
 ---
 
 ## Function Groups
 
-| Group                   | Functions                      | Description                                                            |
-|-------------------------|--------------------------------|------------------------------------------------------------------------|
+| Group                   | Functions                      | Description                                     |
+| ----------------------- | ------------------------------ | ----------------------------------------------- |
 | **Errors**              | `Done`, `Must`, `Soft`         | Handle errors with panic/warning based on stage |
-| **Non-Zero Validation** | `Sure`, `Nice`, `Some`         | Validate non-zero values and return them |
-| **Non-Zero Assertion**  | `Good`, `Fine`, `Safe`         | Assert non-zero values without returning |
-| **Zero Value Checking** | `Zero`, `None`, `Void`         | Validate values are zero/absent |
-| **Value Comparisons**   | `Same`, `Diff`, `Is`, `Equals` | Compare values checking matches/differences |
+| **Non-Zero Validation** | `Sure`, `Nice`, `Some`         | Validate non-zero values and return them        |
+| **Non-Zero Assertion**  | `Good`, `Fine`, `Safe`         | Assert non-zero values without returning        |
+| **Zero Value Checking** | `Zero`, `None`, `Void`         | Validate values are zero/absent                 |
+| **Value Comparisons**   | `Same`, `Diff`, `Is`, `Equals` | Compare values checking matches/differences     |
 
 ---
 
 ## Type-Specific Validation
 
-| Type      | Purpose | Methods |
-|-----------|---------|---------|
-| **`Vce`** | Comparable values | `Same`, `Diff`, `Is`, `Equals` - value comparison |
-| **`Vse`** | String operations | `HasPrefix`, `HasSuffix`, `Contains` - substring checks |
-| **`Vne`** | Numeric comparisons | `Gt`, `Lt`, `Gte`, `Lte` - range validation |
-| **`Vbe`** | Boolean assertions | `TRUE`, `FALSE`, `YES`, `NO`, `OK` - true/false checks |
-| **`Vae`** | Slice validation | `Sure`, `Some`, `Have`, `Length` - emptiness and size checks |
-| **`Vme`** | Map validation | `Nice`, `Some`, `Size`, `Len` - map size and content checks |
+| Type      | Purpose             | Methods                                                      |
+| --------- | ------------------- | ------------------------------------------------------------ |
+| **`Vce`** | Comparable values   | `Same`, `Diff`, `Is`, `Equals` - value comparison            |
+| **`Vse`** | String operations   | `HasPrefix`, `HasSuffix`, `Contains` - substring checks      |
+| **`Vne`** | Numeric comparisons | `Gt`, `Lt`, `Gte`, `Lte` - range validation                  |
+| **`Vbe`** | Boolean assertions  | `TRUE`, `FALSE`, `YES`, `NO`, `OK` - true/false checks       |
+| **`Vae`** | Slice validation    | `Sure`, `Some`, `Have`, `Length` - emptiness and size checks |
+| **`Vme`** | Map validation      | `Nice`, `Some`, `Size`, `Len` - map size and content checks  |
 
 ---
 
@@ -332,52 +363,61 @@ func fetchAccountAndConfig() (*Account, *Config, error) {
 ### Basic Error Handling
 
 **Simple error check:**
+
 ```go
 done.Done(run())
 ```
 
 **Return value with error check:**
+
 ```go
-result := done.V1(fetchData())
+result := done.VE(fetchData()).Done()
 ```
 
-**Multiple return values:**
+**Multiple return values** (use [rese](https://github.com/yylego/rese), which covers 0 to 9 values):
+
 ```go
-v1, v2 := done.V2(getTwoValues())
+v1, v2 := rese.V2(getTwoValues())
 ```
 
 ### Pointer Validation
 
 **Single pointer validation:**
+
 ```go
-ptr := done.P1(getPointer())
+ptr := done.VPE(getPointer()).Full()
 ```
 
-**Multiple pointer validation:**
+**Multiple pointer validation** (use [rese](https://github.com/yylego/rese)):
+
 ```go
-ptr1, ptr2 := done.P2(getTwoPointers())
+ptr1, ptr2 := rese.P2(getTwoPointers())
 ```
 
 ### Comparable Value Operations
 
 **Check values are the same:**
+
 ```go
-value := done.VCE(getValue()).Same(expected)
+done.VCE(getValue()).Same(expected)
 ```
 
 **Check values are different:**
+
 ```go
-value := done.VCE(getValue()).Diff(unwanted)
+done.VCE(getValue()).Diff(unwanted)
 ```
 
 ### Numeric Comparisons
 
 **Validate value exceeds threshold:**
+
 ```go
 num := done.VNE(getNumber()).Gt(0)
 ```
 
 **Less than validation:**
+
 ```go
 num := done.VNE(getNumber()).Lt(100)
 ```
@@ -385,11 +425,13 @@ num := done.VNE(getNumber()).Lt(100)
 ### Boolean Validation
 
 **Ensure boolean is true:**
+
 ```go
 done.VBE(checkCondition()).TRUE()
 ```
 
 **Ensure boolean is false:**
+
 ```go
 done.VBE(checkCondition()).FALSE()
 ```
@@ -397,25 +439,29 @@ done.VBE(checkCondition()).FALSE()
 ### Slice Operations
 
 **Ensure slice has elements:**
+
 ```go
 items := done.VAE(getSlice()).Some()
 ```
 
 **Check slice length:**
+
 ```go
-items := done.VAE(getSlice()).Length(3)
+done.VAE(getSlice()).Length(3)
 ```
 
 ### Map Operations
 
 **Ensure map has content:**
+
 ```go
 data := done.VME(getMap()).Nice()
 ```
 
 **Check map size:**
+
 ```go
-data := done.VME(getMap()).Size(5)
+done.VME(getMap()).Size(5)
 ```
 
 ---
@@ -447,20 +493,20 @@ Each package targets different use cases, from quick prototyping to production s
 ---
 
 <!-- TEMPLATE (EN) BEGIN: STANDARD PROJECT FOOTER -->
-<!-- VERSION 2025-09-26 07:39:27.188023 +0000 UTC -->
+<!-- VERSION 2025-11-25 03:52:28.131064 +0000 UTC -->
 
 ## 📄 License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License - see [LICENSE](LICENSE).
 
 ---
 
-## 🤝 Contributing
+## 💬 Contact & Feedback
 
 Contributions are welcome! Report bugs, suggest features, and contribute code:
 
-- 🐛 **Found a mistake?** Open an issue on GitHub with reproduction steps
-- 💡 **Have a feature idea?** Create an issue to discuss the suggestion
+- 🐛 **Mistake reports?** Open an issue on GitHub with reproduction steps
+- 💡 **Fresh ideas?** Create an issue to discuss
 - 📖 **Documentation confusing?** Report it so we can improve
 - 🚀 **Need new features?** Share the use cases to help us understand requirements
 - ⚡ **Performance issue?** Help us optimize through reporting slow operations
@@ -481,7 +527,7 @@ New code contributions, follow this process:
 4. **Branch**: Create a feature branch (`git checkout -b feature/xxx`).
 5. **Code**: Implement the changes with comprehensive tests
 6. **Testing**: (Golang project) Ensure tests pass (`go test ./...`) and follow Go code style conventions
-7. **Documentation**: Update documentation to support client-facing changes and use significant commit messages
+7. **Documentation**: Update documentation to support client-facing changes
 8. **Stage**: Stage changes (`git add .`)
 9. **Commit**: Commit changes (`git commit -m "Add feature xxx"`) ensuring backward compatible code
 10. **Push**: Push to the branch (`git push origin feature/xxx`).
@@ -504,10 +550,4 @@ Welcome to contribute to this project via submitting merge requests and reportin
 
 **Have Fun Coding with this package!** 🎉🎉🎉
 
-<!-- TEMPLATE (EN) END: STANDARD PROJECT FOOTER -->
-
----
-
-## GitHub Stars
-
-[![starring](https://starchart.cc/yylego/done.svg?variant=adaptive)](https://starchart.cc/yylego/done)
+<!-- TEMPLATE (EN) CLOSE: STANDARD PROJECT FOOTER -->

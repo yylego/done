@@ -57,7 +57,7 @@ func WithCompactChainedHandling() int64 {
 }
 
 // ----------------------------------------------------------------------
-// The following functions simulate business logic for demonstration.
+// The following functions simulate business logic in this example.
 // 以下函数仅为演示用途，模拟业务逻辑。
 // ----------------------------------------------------------------------
 

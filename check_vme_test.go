@@ -1,32 +1,67 @@
 package done
 
 import (
+	"net/url"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 )
 
-// TestVme_Nice tests the Nice method ensures map is not empty and returns it.
-// TestVme_Nice 测试 Nice 方法确保 map 非空并返回 map。
-func TestVme_Nice(t *testing.T) {
-	run := func() (map[int64]string, error) {
-		return map[int64]string{
-			1: "a",
-		}, nil
-	}
+// TestVme_Some checks the methods that need entries: the map passes when it has some, and panics when it has none
+// TestVme_Some 检查要求有条目的各方法：map 有条目时通过，没有条目时触发 panic
+func TestVme_Some(t *testing.T) {
+	t.Run("case-1", func(t *testing.T) {
+		require.Equal(t, map[string][]string{"page": {"1"}}, VME(url.ParseQuery("page=1")).Sure())
+		require.Equal(t, map[string][]string{"page": {"1"}}, VME(url.ParseQuery("page=1")).Nice())
+		require.Equal(t, map[string][]string{"page": {"1"}}, VME(url.ParseQuery("page=1")).Some())
+		VME(url.ParseQuery("page=1")).Good()
+		VME(url.ParseQuery("page=1")).Fine()
+		VME(url.ParseQuery("page=1")).Safe()
+		VME(url.ParseQuery("page=1")).Have()
+	})
 
-	res := VME(run()).Nice()
-	t.Log(res)
+	t.Run("case-2", func(t *testing.T) {
+		const message = "SHOULD HAVE SOME BUT IS NONE"
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("")).Sure() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("")).Nice() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("")).Some() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("")).Good() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("")).Fine() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("")).Safe() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("")).Have() })
+	})
 }
 
-// TestVme_Size tests the Size method ensures map has given size.
-// TestVme_Size 测试 Size 方法确保 map 大小等于给定值。
-func TestVme_Size(t *testing.T) {
-	run := func() (map[string]float64, error) {
-		return map[string]float64{
-			"a": 1.0,
-			"b": 2.0,
-			"c": 3.0,
-		}, nil
-	}
+// TestVme_None checks the methods that need a map without entries
+// TestVme_None 检查要求 map 为空的各方法
+func TestVme_None(t *testing.T) {
+	t.Run("case-1", func(t *testing.T) {
+		VME(url.ParseQuery("")).Zero()
+		VME(url.ParseQuery("")).None()
+		VME(url.ParseQuery("")).Void()
+	})
 
-	VME(run()).Size(3)
+	t.Run("case-2", func(t *testing.T) {
+		const message = "SHOULD BE NONE BUT HAVE SOME"
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Zero() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).None() })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Void() })
+	})
+}
+
+// TestVme_Size checks Size, Len and Length compare the count of entries with the given one
+// TestVme_Size 检查 Size、Len、Length 把条目个数跟给定值比较
+func TestVme_Size(t *testing.T) {
+	t.Run("case-1", func(t *testing.T) {
+		VME(url.ParseQuery("page=1&size=20")).Size(2)
+		VME(url.ParseQuery("page=1&size=20")).Len(2)
+		VME(url.ParseQuery("page=1&size=20")).Length(2)
+	})
+
+	t.Run("case-2", func(t *testing.T) {
+		const message = "SIZE IS NOT SAME"
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Size(2) })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Len(2) })
+		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Length(2) })
+	})
 }

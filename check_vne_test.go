@@ -1,43 +1,43 @@
 package done
 
-import "testing"
+import (
+	"strconv"
+	"testing"
 
-// TestVne_Zero tests the Zero and Nice methods for numeric values.
-// TestVne_Zero 测试数字值的 Zero 和 Nice 方法。
-func TestVne_Zero(t *testing.T) {
-	VNE(newInt64(0)).Zero()
-	VNE(newInt64(1)).Nice()
-}
+	"github.com/stretchr/testify/require"
+)
 
-// TestVne_Same tests the Same method ensures value equals given value.
-// TestVne_Same 测试 Same 方法确保值等于给定值。
-func TestVne_Same(t *testing.T) {
-	VNE(newInt64(0)).Same(0)
-	VNE(newInt64(1)).Same(1)
-}
-
-// TestVne_Is tests the Is method ensures value equals given value.
-// TestVne_Is 测试 Is 方法确保值等于给定值。
-func TestVne_Is(t *testing.T) {
-	VNE(newInt64(200)).Is(200)
-	VNE(newInt64(404)).Is(404)
-}
-
-// TestVne_Gt tests comparison methods (Gt, Lt, Gte, Lte) for int64.
-// TestVne_Gt 测试 int64 的比较方法（Gt、Lt、Gte、Lte）。
+// TestVne_Gt checks Gt, Lt, Gte and Lte return the value when the comparison holds
+// TestVne_Gt 检查比较成立时 Gt、Lt、Gte、Lte 返回值
 func TestVne_Gt(t *testing.T) {
-	t.Log(VNE(newInt64(3)).Gt(2))
-	t.Log(VNE(newInt64(2)).Lt(3))
-	t.Log(VNE(newInt64(3)).Gte(3))
-	t.Log(VNE(newInt64(2)).Lte(2))
+	t.Run("case-1", func(t *testing.T) {
+		require.Equal(t, int64(3), VNE(strconv.ParseInt("3", 10, 64)).Gt(2))
+		require.Equal(t, int64(2), VNE(strconv.ParseInt("2", 10, 64)).Lt(3))
+		require.Equal(t, int64(3), VNE(strconv.ParseInt("3", 10, 64)).Gte(3))
+		require.Equal(t, int64(2), VNE(strconv.ParseInt("2", 10, 64)).Lte(2))
+	})
+
+	// The type of the base comes from the value, so a negative base does not compile with uint64
+	// 基准值的类型跟着值走，值是 uint64 时传负数编译不过
+	t.Run("case-2", func(t *testing.T) {
+		require.Equal(t, uint64(3), VNE(strconv.ParseUint("3", 10, 64)).Gt(2))
+		require.Equal(t, uint64(2), VNE(strconv.ParseUint("2", 10, 64)).Lt(3))
+	})
+
+	// When the comparison fails, the message shows both numbers
+	// 比较不成立时，消息里带上两个数
+	t.Run("case-3", func(t *testing.T) {
+		require.PanicsWithError(t, "SHOULD BE x > BASE BUT NOT. x=2 BASE=2", func() { VNE(strconv.Atoi("2")).Gt(2) })
+		require.PanicsWithError(t, "SHOULD BE x < BASE BUT NOT. x=2 BASE=2", func() { VNE(strconv.Atoi("2")).Lt(2) })
+		require.PanicsWithError(t, "SHOULD BE x >= BASE BUT NOT. x=2 BASE=3", func() { VNE(strconv.Atoi("2")).Gte(3) })
+		require.PanicsWithError(t, "SHOULD BE x <= BASE BUT NOT. x=2 BASE=1", func() { VNE(strconv.Atoi("2")).Lte(1) })
+	})
 }
 
-// TestVne_Gt_Uint64 tests comparison methods (Gt, Lt, Gte, Lte) for uint64.
-// TestVne_Gt_Uint64 测试 uint64 的比较方法（Gt、Lt、Gte、Lte）。
-func TestVne_Gt_Uint64(t *testing.T) {
-	// Compile-time check prevents passing -1 to uint64 // 编译期检查阻止传递 -1 给 uint64
-	t.Log(VNE(newUint64(3)).Gt(2))
-	t.Log(VNE(newUint64(2)).Lt(3))
-	t.Log(VNE(newUint64(3)).Gte(3))
-	t.Log(VNE(newUint64(2)).Lte(2))
+// TestVne_Nice checks Vne has the methods of Vce too
+// TestVne_Nice 检查 Vce 的方法在数字上同样可用
+func TestVne_Nice(t *testing.T) {
+	require.Equal(t, 1, VNE(strconv.Atoi("1")).Nice())
+	VNE(strconv.Atoi("0")).Zero()
+	VNE(strconv.Atoi("200")).Same(200)
 }

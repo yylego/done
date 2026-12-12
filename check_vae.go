@@ -5,10 +5,8 @@ import "github.com/pkg/errors"
 // Vae wraps a slice value and an error with slice validation methods.
 // Embeds Ve to provide basic error handling methods. A means slice type.
 // Vae 封装一个切片值和一个错误，配合切片验证方法。
-// 嵌入 Ve 来提供基础错误处理方法。A 代表切片类型。
+// 通过内嵌 Ve 提供基础错误处理方法。A 代表切片类型。
 type Vae[V any] struct {
-	V []V
-	E error
 	*Ve[[]V]
 }
 
@@ -18,91 +16,89 @@ type Vae[V any] struct {
 // 接受两个参数：切片和错误接口。
 func VAE[V any](val []V, err error) *Vae[V] {
 	return &Vae[V]{
-		V:  val,
-		E:  err,
 		Ve: VE[[]V](val, err),
 	}
 }
 
-// Sure ensures no error and slice is not empty, then returns the slice.
+// Sure ensures no error and at least one slice element, then returns the slice.
 // Sure 确保无错误且切片非空，然后返回切片。
 func (a *Vae[V]) Sure() []V {
-	return a.sure1x1nice1x1some(a.Done())
+	return a.sure1x1nice1x1some(a.checkDone(2))
 }
 
-// Nice ensures no error and slice is not empty, then returns the slice.
+// Nice ensures no error and at least one slice element, then returns the slice.
 // Nice 确保无错误且切片非空，然后返回切片。
 func (a *Vae[V]) Nice() []V {
-	return a.sure1x1nice1x1some(a.Done())
+	return a.sure1x1nice1x1some(a.checkDone(2))
 }
 
-// Some ensures no error and slice is not empty, then returns the slice.
+// Some ensures no error and at least one slice element, then returns the slice.
 // Some 确保无错误且切片非空，然后返回切片。
 func (a *Vae[V]) Some() []V {
-	return a.sure1x1nice1x1some(a.Done())
+	return a.sure1x1nice1x1some(a.checkDone(2))
 }
 
-// Good ensures no error and slice is not empty.
+// Good ensures no error and at least one slice element.
 // Good 确保无错误且切片非空。
 func (a *Vae[V]) Good() {
-	a.good1x1fine1x1safe1x1have(a.Done())
+	a.good1x1fine1x1safe1x1have(a.checkDone(2))
 }
 
-// Fine ensures no error and slice is not empty.
+// Fine ensures no error and at least one slice element.
 // Fine 确保无错误且切片非空。
 func (a *Vae[V]) Fine() {
-	a.good1x1fine1x1safe1x1have(a.Done())
+	a.good1x1fine1x1safe1x1have(a.checkDone(2))
 }
 
-// Safe ensures no error and slice is not empty.
+// Safe ensures no error and at least one slice element.
 // Safe 确保无错误且切片非空。
 func (a *Vae[V]) Safe() {
-	a.good1x1fine1x1safe1x1have(a.Done())
+	a.good1x1fine1x1safe1x1have(a.checkDone(2))
 }
 
-// Have ensures no error and slice is not empty.
+// Have ensures no error and at least one slice element.
 // Have 确保无错误且切片非空。
 func (a *Vae[V]) Have() {
-	a.good1x1fine1x1safe1x1have(a.Done())
+	a.good1x1fine1x1safe1x1have(a.checkDone(2))
 }
 
-// Zero ensures no error and slice is empty.
+// Zero ensures no error and a slice length of zero.
 // Zero 确保无错误且切片是空的。
 func (a *Vae[V]) Zero() {
-	a.none1x1zero1x1void(a.Done())
+	a.none1x1zero1x1void(a.checkDone(2))
 }
 
-// None ensures no error and slice is empty.
+// None ensures no error and a slice length of zero.
 // None 确保无错误且切片是空的。
 func (a *Vae[V]) None() {
-	a.none1x1zero1x1void(a.Done())
+	a.none1x1zero1x1void(a.checkDone(2))
 }
 
-// Void ensures no error and slice is empty.
+// Void ensures no error and a slice length of zero.
 // Void 确保无错误且切片是空的。
 func (a *Vae[V]) Void() {
-	a.none1x1zero1x1void(a.Done())
+	a.none1x1zero1x1void(a.checkDone(2))
 }
 
 // Size ensures no error and slice has the given size.
 // Size 确保无错误且切片大小等于给定值。
 func (a *Vae[V]) Size(n int) {
-	a.size1x1len1x1length(a.Done(), n)
+	a.size1x1len1x1length(a.checkDone(2), n)
 }
 
 // Len ensures no error and slice has the given length.
 // Len 确保无错误且切片长度等于给定值。
 func (a *Vae[V]) Len(n int) {
-	a.size1x1len1x1length(a.Done(), n)
+	a.size1x1len1x1length(a.checkDone(2), n)
 }
 
 // Length ensures no error and slice has the given length.
 // Length 确保无错误且切片长度等于给定值。
 func (a *Vae[V]) Length(n int) {
-	a.size1x1len1x1length(a.Done(), n)
+	a.size1x1len1x1length(a.checkDone(2), n)
 }
 
-// sure1x1nice1x1some checks slice is not empty and returns it.
+// sure1x1nice1x1some checks that the slice has elements and returns it.
 // sure1x1nice1x1some 检查切片非空并返回切片。
 func (a *Vae[V]) sure1x1nice1x1some(v []V) []V {
 	if len(v) == 0 {
@@ -111,7 +107,7 @@ func (a *Vae[V]) sure1x1nice1x1some(v []V) []V {
 	return v
 }
 
-// good1x1fine1x1safe1x1have checks slice is not empty.
+// good1x1fine1x1safe1x1have checks that the slice has elements.
 // good1x1fine1x1safe1x1have 检查切片非空。
 func (a *Vae[V]) good1x1fine1x1safe1x1have(v []V) {
 	if len(v) == 0 {
@@ -119,7 +115,7 @@ func (a *Vae[V]) good1x1fine1x1safe1x1have(v []V) {
 	}
 }
 
-// none1x1zero1x1void checks slice is empty.
+// none1x1zero1x1void checks that the slice has no elements.
 // none1x1zero1x1void 检查切片是空的。
 func (a *Vae[V]) none1x1zero1x1void(v []V) {
 	if len(v) != 0 {

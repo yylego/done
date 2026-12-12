@@ -61,19 +61,21 @@ func WithChainedErrorHandling() string {
 // WithCompactChainedHandling 展示最紧凑的链式验证形式。
 // 优点：代码简洁；缺点：调试较困难。
 func WithCompactChainedHandling() string {
-	return done.VCE(done.VCE(done.VCE(
-		NewService(),
-	).Nice().GetClient(),
-	).Nice().GetResponse(),
+	return done.VCE(
+		done.VCE(
+			done.VCE(
+				NewService(),
+			).Nice().GetClient(),
+		).Nice().GetResponse(),
 	).Nice().Message
 }
 
 // ----------------------------------------------------------------------
-// Simulated business logic structures and methods for demonstration.
+// The following structures and methods simulate business logic in this example.
 // 以下部分仅为演示用途，模拟业务逻辑。
 // ----------------------------------------------------------------------
 
-// Service represents the primary service in the chain.
+// Service represents the starting service in the chain.
 // Service 表示链中的主要服务。
 type Service struct{}
 

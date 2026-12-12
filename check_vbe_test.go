@@ -1,23 +1,46 @@
 package done
 
-import "testing"
+import (
+	"strconv"
+	"testing"
 
-// TestVBE_OK tests the OK method ensures boolean value is true.
-// TestVBE_OK 测试 OK 方法确保布尔值是 true。
-func TestVBE_OK(t *testing.T) {
-	run := func() (bool, error) {
-		return true, nil
-	}
+	"github.com/stretchr/testify/require"
+)
 
-	VBE(run()).OK()
+// TestVbe_TRUE checks the methods that need a true value
+// TestVbe_TRUE 检查要求值为 true 的各方法
+func TestVbe_TRUE(t *testing.T) {
+	t.Run("case-1", func(t *testing.T) {
+		VBE(strconv.ParseBool("true")).TRUE()
+		VBE(strconv.ParseBool("true")).Yes()
+		VBE(strconv.ParseBool("true")).YES()
+		VBE(strconv.ParseBool("true")).OK()
+	})
+
+	t.Run("case-2", func(t *testing.T) {
+		const message = "SHOULD BE TRUE BUT IS FALSE"
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("false")).TRUE() })
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("false")).Yes() })
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("false")).YES() })
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("false")).OK() })
+	})
 }
 
-// TestVBE_NO tests the NO method ensures boolean value is false.
-// TestVBE_NO 测试 NO 方法确保布尔值是 false。
-func TestVBE_NO(t *testing.T) {
-	run := func() (bool, error) {
-		return false, nil
-	}
+// TestVbe_FALSE checks the methods that need a false value
+// TestVbe_FALSE 检查要求值为 false 的各方法
+func TestVbe_FALSE(t *testing.T) {
+	t.Run("case-1", func(t *testing.T) {
+		VBE(strconv.ParseBool("false")).FALSE()
+		VBE(strconv.ParseBool("false")).No()
+		VBE(strconv.ParseBool("false")).NO()
+		VBE(strconv.ParseBool("false")).Not()
+	})
 
-	VBE(run()).NO()
+	t.Run("case-2", func(t *testing.T) {
+		const message = "SHOULD BE FALSE BUT IS TRUE"
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("true")).FALSE() })
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("true")).No() })
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("true")).NO() })
+		require.PanicsWithError(t, message, func() { VBE(strconv.ParseBool("true")).Not() })
+	})
 }
