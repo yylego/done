@@ -21,53 +21,59 @@ func VPE[V any](val *V, err error) *Vpe[V] {
 // Sure ensures no error and pointer is not nil, then returns the pointer.
 // Sure 确保无错误且指针非 nil，然后返回指针。
 func (a *Vpe[V]) Sure() *V {
-	return Sure(a.checkDone(2))
+	v := a.checkDone(2)
+	assertNonZero(v, "SURE", 2)
+	return v
 }
 
 // Nice ensures no error and pointer is not nil, then returns the pointer.
 // Nice 确保无错误且指针非 nil，然后返回指针。
 func (a *Vpe[V]) Nice() *V {
-	return Nice(a.checkDone(2))
+	v := a.checkDone(2)
+	assertNonZero(v, "NICE", 2)
+	return v
 }
 
 // Good ensures no error and pointer is not nil.
 // Good 确保无错误且指针非 nil。
 func (a *Vpe[V]) Good() {
-	Good(a.checkDone(2))
+	assertNonZero(a.checkDone(2), "GOOD", 2)
 }
 
 // Fine ensures no error and pointer is not nil.
 // Fine 确保无错误且指针非 nil。
 func (a *Vpe[V]) Fine() {
-	Fine(a.checkDone(2))
+	assertNonZero(a.checkDone(2), "FINE", 2)
 }
 
 // Safe ensures no error and pointer is not nil.
 // Safe 确保无错误且指针非 nil。
 func (a *Vpe[V]) Safe() {
-	Safe(a.checkDone(2))
+	assertNonZero(a.checkDone(2), "SAFE", 2)
 }
 
 // Zero ensures no error and pointer is nil.
 // Zero 确保无错误且指针是 nil。
 func (a *Vpe[V]) Zero() {
-	Zero(a.checkDone(2))
+	assertZero(a.checkDone(2), "ZERO", 2)
 }
 
 // None ensures no error and pointer is nil.
 // None 确保无错误且指针是 nil。
 func (a *Vpe[V]) None() {
-	None(a.checkDone(2))
+	assertZero(a.checkDone(2), "NONE", 2)
 }
 
 // Null ensures no error and pointer is nil.
 // Null 确保无错误且指针是 nil。
 func (a *Vpe[V]) Null() {
-	Null(a.checkDone(2))
+	assertNull(a.checkDone(2), 2)
 }
 
 // Full ensures no error and pointer is not nil, then returns the pointer.
 // Full 确保无错误且指针非 nil，然后返回指针。
 func (a *Vpe[V]) Full() *V {
-	return Full(a.checkDone(2))
+	v := a.checkDone(2)
+	assertFull(v, 2)
+	return v
 }

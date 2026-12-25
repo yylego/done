@@ -3,6 +3,7 @@ package done
 import (
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -31,6 +32,20 @@ func TestVne_Gt(t *testing.T) {
 		require.PanicsWithError(t, "SHOULD BE x < BASE BUT NOT. x=2 BASE=2", func() { VNE(strconv.Atoi("2")).Lt(2) })
 		require.PanicsWithError(t, "SHOULD BE x >= BASE BUT NOT. x=2 BASE=3", func() { VNE(strconv.Atoi("2")).Gte(3) })
 		require.PanicsWithError(t, "SHOULD BE x <= BASE BUT NOT. x=2 BASE=1", func() { VNE(strconv.Atoi("2")).Lte(1) })
+	})
+
+	// Types based on numbers work too, such as time.Duration
+	// 以数字为底层类型的类型同样可用，比如 time.Duration
+	t.Run("case-4", func(t *testing.T) {
+		require.Equal(t, 3*time.Second, VNE(time.ParseDuration("3s")).Gt(time.Second))
+		require.PanicsWithError(t, "SHOULD BE SAME BUT IS DIFFERENT. v=3s want=1s", func() { VNE(time.ParseDuration("3s")).Same(time.Second) })
+	})
+
+	// NaN is outside each range, ParseFloat accepts it as valid input
+	// NaN 不在任何范围内，ParseFloat 解析它并不返回错误
+	t.Run("case-5", func(t *testing.T) {
+		require.PanicsWithError(t, "SHOULD BE x > BASE BUT NOT. x=NaN BASE=0", func() { VNE(strconv.ParseFloat("NaN", 64)).Gt(0) })
+		require.PanicsWithError(t, "SHOULD BE x <= BASE BUT NOT. x=NaN BASE=0", func() { VNE(strconv.ParseFloat("NaN", 64)).Lte(0) })
 	})
 }
 

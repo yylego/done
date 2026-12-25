@@ -42,7 +42,7 @@ func TestVme_None(t *testing.T) {
 	})
 
 	t.Run("case-2", func(t *testing.T) {
-		const message = "SHOULD BE NONE BUT HAVE SOME"
+		const message = "SHOULD BE NONE BUT HAVE SOME. size=1"
 		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Zero() })
 		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).None() })
 		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Void() })
@@ -59,7 +59,7 @@ func TestVme_Size(t *testing.T) {
 	})
 
 	t.Run("case-2", func(t *testing.T) {
-		const message = "SIZE IS NOT SAME"
+		const message = "SIZE IS NOT SAME. size=1 want=2"
 		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Size(2) })
 		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Len(2) })
 		require.PanicsWithError(t, message, func() { VME(url.ParseQuery("page=1")).Length(2) })

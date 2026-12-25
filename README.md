@@ -328,20 +328,22 @@ func fetchConfig() (*Config, error) {
 ### Panic Outcome
 
 - **The error is not nil**: done writes a PANIC log that points at the line that uses it, then panics with that same error.
-- **The value does not match**: done panics with an error that says what is wrong, such as `SHOULD BE NICE BUT IS ZERO`. `Equals`, `HasPrefix`, `HasSuffix` and `Contains` of `Vse` write a PANIC log too; the rest of the checks write no log.
-- The messages of `Vse` and `Vne` include the value. To check sensitive values, use `mustsecret` from [must](https://github.com/yylego/must), which leaves them out.
+- **The value does not match**: done writes a PANIC log at that line too, then panics with an error that says what is wrong, such as `SHOULD BE NICE BUT IS ZERO`.
+- Comparisons (`Same`, `Diff`, `Gt`, `HasPrefix` and the like) put the values in the message and the log. To check sensitive values, use `mustsecret` from [must](https://github.com/yylego/must), which leaves them out.
 
 ---
 
 ## Function Groups
 
-| Group                   | Functions                      | Description                                     |
-| ----------------------- | ------------------------------ | ----------------------------------------------- |
-| **Errors**              | `Done`, `Must`, `Soft`         | Handle errors with panic/warning based on stage |
-| **Non-Zero Validation** | `Sure`, `Nice`, `Some`         | Validate non-zero values and return them        |
-| **Non-Zero Assertion**  | `Good`, `Fine`, `Safe`         | Assert non-zero values without returning        |
-| **Zero Value Checking** | `Zero`, `None`, `Void`         | Validate values are zero/absent                 |
-| **Value Comparisons**   | `Same`, `Diff`, `Is`, `Equals` | Compare values checking matches/differences     |
+| Group                   | Functions                      | Description                                    |
+| ----------------------- | ------------------------------ | ---------------------------------------------- |
+| **Errors**              | `Done`, `Must`, `Soft`         | Panic on errors, `Soft` logs a warning instead |
+| **Errors Ignored**      | `Omit`, `Skip`                 | Return the value even when an error exists     |
+| **Pointers**            | `Full`, `Null`                 | Check pointers are present/absent              |
+| **Non-Zero Validation** | `Sure`, `Nice`, `Some`         | Validate non-zero values and return them       |
+| **Non-Zero Assertion**  | `Good`, `Fine`, `Safe`         | Assert non-zero values without returning       |
+| **Zero Value Checking** | `Zero`, `None`, `Void`         | Validate values are zero/absent                |
+| **Value Comparisons**   | `Same`, `Diff`, `Is`, `Equals` | Compare values checking matches/differences    |
 
 ---
 
@@ -420,6 +422,12 @@ num := done.VNE(getNumber()).Gt(0)
 
 ```go
 num := done.VNE(getNumber()).Lt(100)
+```
+
+**Types based on numbers, such as `time.Duration`:**
+
+```go
+timeout := done.VNE(time.ParseDuration("30s")).Gt(0)
 ```
 
 ### Boolean Validation
@@ -525,11 +533,11 @@ New code contributions, follow this process:
 2. **Clone**: Clone the forked project (`git clone https://github.com/yourname/repo-name.git`).
 3. **Navigate**: Navigate to the cloned project (`cd repo-name`)
 4. **Branch**: Create a feature branch (`git checkout -b feature/xxx`).
-5. **Code**: Implement the changes with comprehensive tests
+5. **Code**: Implement the changes, with tests on the main use cases
 6. **Testing**: (Golang project) Ensure tests pass (`go test ./...`) and follow Go code style conventions
 7. **Documentation**: Update documentation to support client-facing changes
 8. **Stage**: Stage changes (`git add .`)
-9. **Commit**: Commit changes (`git commit -m "Add feature xxx"`) ensuring backward compatible code
+9. **Commit**: Commit changes (`git commit -m "Add feature xxx"`)
 10. **Push**: Push to the branch (`git push origin feature/xxx`).
 11. **PR**: Open a merge request on GitHub (on the GitHub webpage) with detailed description.
 

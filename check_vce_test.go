@@ -54,10 +54,10 @@ func TestVce_Same(t *testing.T) {
 	})
 
 	t.Run("case-2", func(t *testing.T) {
-		require.PanicsWithError(t, "SHOULD BE SAME BUT IS DIFFERENT", func() { VCE(strconv.Atoi("200")).Same(404) })
-		require.PanicsWithError(t, "SHOULD BE SAME BUT IS DIFFERENT", func() { VCE(strconv.Atoi("200")).Is(404) })
-		require.PanicsWithError(t, "SHOULD BE SAME BUT IS DIFFERENT", func() { VCE(strconv.Atoi("200")).Equals(404) })
-		require.PanicsWithError(t, "SHOULD BE DIFFERENT BUT IS SAME", func() { VCE(strconv.Atoi("200")).Diff(200) })
-		require.PanicsWithError(t, "SHOULD BE DIFFERENT BUT IS SAME", func() { VCE(strconv.Atoi("200")).Different(200) })
+		require.PanicsWithError(t, "SHOULD BE SAME BUT IS DIFFERENT. v=200 want=404", func() { VCE(strconv.Atoi("200")).Same(404) })
+		require.PanicsWithError(t, "SHOULD BE SAME BUT IS DIFFERENT. v=200 want=404", func() { VCE(strconv.Atoi("200")).Is(404) })
+		require.PanicsWithError(t, "SHOULD BE SAME BUT IS DIFFERENT. v=200 want=404", func() { VCE(strconv.Atoi("200")).Equals(404) })
+		require.PanicsWithError(t, "SHOULD BE DIFFERENT BUT IS SAME. v=200", func() { VCE(strconv.Atoi("200")).Diff(200) })
+		require.PanicsWithError(t, "SHOULD BE DIFFERENT BUT IS SAME. v=200", func() { VCE(strconv.Atoi("200")).Different(200) })
 	})
 }

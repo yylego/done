@@ -42,7 +42,7 @@ func TestVae_None(t *testing.T) {
 	})
 
 	t.Run("case-2", func(t *testing.T) {
-		const message = "SHOULD BE NONE BUT HAVE SOME"
+		const message = "SHOULD BE NONE BUT HAVE SOME. size=4"
 		require.PanicsWithError(t, message, func() { VAE(base64.StdEncoding.DecodeString("ZGVtbw==")).Zero() })
 		require.PanicsWithError(t, message, func() { VAE(base64.StdEncoding.DecodeString("ZGVtbw==")).None() })
 		require.PanicsWithError(t, message, func() { VAE(base64.StdEncoding.DecodeString("ZGVtbw==")).Void() })
@@ -59,7 +59,7 @@ func TestVae_Length(t *testing.T) {
 	})
 
 	t.Run("case-2", func(t *testing.T) {
-		const message = "SIZE IS NOT SAME"
+		const message = "SIZE IS NOT SAME. size=4 want=3"
 		require.PanicsWithError(t, message, func() { VAE(base64.StdEncoding.DecodeString("ZGVtbw==")).Size(3) })
 		require.PanicsWithError(t, message, func() { VAE(base64.StdEncoding.DecodeString("ZGVtbw==")).Len(3) })
 		require.PanicsWithError(t, message, func() { VAE(base64.StdEncoding.DecodeString("ZGVtbw==")).Length(3) })

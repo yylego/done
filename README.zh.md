@@ -328,20 +328,22 @@ func fetchConfig() (*Config, error) {
 ### 失败行为
 
 - **错误不为 nil**：先写一条 PANIC 日志，位置指向调用 done 的那一行，然后用这个错误本身触发 panic。
-- **值不符合要求**：用说明原因的 error 触发 panic，例如 `SHOULD BE NICE BUT IS ZERO`。`Vse` 的 `Equals`、`HasPrefix`、`HasSuffix`、`Contains` 还会写一条 PANIC 日志，其它检查不写日志。
-- `Vse` 和 `Vne` 的消息里带着值。检查敏感值时，使用 [must](https://github.com/yylego/must) 的 `mustsecret`，它不带出值。
+- **值不符合要求**：同样先在那一行写一条 PANIC 日志，然后用说明原因的 error 触发 panic，例如 `SHOULD BE NICE BUT IS ZERO`。
+- 做比较的检查（`Same`、`Diff`、`Gt`、`HasPrefix` 等）会把值写进消息和日志。检查敏感值时，使用 [must](https://github.com/yylego/must) 的 `mustsecret`，它不带出值。
 
 ---
 
 ## 功能分组
 
-| 分组         | 函数                           | 描述                                  |
-| ------------ | ------------------------------ | ------------------------------------- |
-| **错误**     | `Done`, `Must`, `Soft`         | 根据严重阶段使用 panic 或告警处理错误 |
-| **非零验证** | `Sure`, `Nice`, `Some`         | 验证非零值并返回                      |
-| **非零断言** | `Good`, `Fine`, `Safe`         | 断言非零值但不返回                    |
-| **零值检查** | `Zero`, `None`, `Void`         | 验证值为零值或空                      |
-| **值比较**   | `Same`, `Diff`, `Is`, `Equals` | 比较值检查匹配或差异                  |
+| 分组         | 函数                           | 描述                              |
+| ------------ | ------------------------------ | --------------------------------- |
+| **错误**     | `Done`, `Must`, `Soft`         | 有错误时 panic，`Soft` 只记录告警 |
+| **忽略错误** | `Omit`, `Skip`                 | 即使有错误也返回值                |
+| **指针**     | `Full`, `Null`                 | 检查指针非 nil 或是 nil           |
+| **非零验证** | `Sure`, `Nice`, `Some`         | 验证非零值并返回                  |
+| **非零断言** | `Good`, `Fine`, `Safe`         | 断言非零值但不返回                |
+| **零值检查** | `Zero`, `None`, `Void`         | 验证值为零值或空                  |
+| **值比较**   | `Same`, `Diff`, `Is`, `Equals` | 比较值检查匹配或差异              |
 
 ---
 
@@ -420,6 +422,12 @@ num := done.VNE(getNumber()).Gt(0)
 
 ```go
 num := done.VNE(getNumber()).Lt(100)
+```
+
+**以数字为底层类型的类型，比如 `time.Duration`：**
+
+```go
+timeout := done.VNE(time.ParseDuration("30s")).Gt(0)
 ```
 
 ### 布尔值验证
@@ -525,11 +533,11 @@ MIT 许可证 - 详见 [LICENSE](LICENSE)。
 2. **克隆**：克隆 Fork 的项目（`git clone https://github.com/yourname/repo-name.git`）
 3. **导航**：进入克隆的项目（`cd repo-name`）
 4. **分支**：创建功能分支（`git checkout -b feature/xxx`）
-5. **编码**：实现您的更改并编写全面的测试
+5. **编码**：实现您的更改，并给主要用法写测试
 6. **测试**：（Golang 项目）确保测试通过（`go test ./...`）并遵循 Go 代码风格约定
 7. **文档**：面向用户的更改需要更新文档
 8. **暂存**：暂存更改（`git add .`）
-9. **提交**：提交更改（`git commit -m "Add feature xxx"`）确保向后兼容的代码
+9. **提交**：提交更改（`git commit -m "Add feature xxx"`）
 10. **推送**：推送到分支（`git push origin feature/xxx`）
 11. **PR**：在 GitHub 上打开 Merge Request（在 GitHub 网页上）并提供详细描述
 

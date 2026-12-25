@@ -10,6 +10,7 @@
 package done
 
 import (
+	"github.com/pkg/errors"
 	"github.com/yylego/zaplog"
 	"go.uber.org/zap"
 )
@@ -41,15 +42,27 @@ func Soft(err error) {
 // 每个导出函数传自己的深度，日志就指向调用 done 的代码，而不是 done 内部的某一行
 func panicOnCause(cause error, skip int) {
 	if cause != nil {
-		zaplog.LOGS.Skip(skip).WithOptions(zaplog.WithPanicCause(cause)).Panic("ERROR", zap.Error(cause))
+		zaplog.LOGS.Skip(skip).WithOptions(zaplog.WithPanicCause(cause)).Panic("done", zap.Error(cause))
 	}
+}
+
+// panicMismatch logs the message and panics with it, when a value does not match what the check wants
+// skip counts the frames above panicMismatch, just as panicOnCause does
+// The log shows the message without the stack the cause holds, since the log has the same stack of its own
+//
+// panicMismatch 在值不符合要求时，用消息生成的 error 打日志并触发 panic
+// skip 的数法跟 panicOnCause 一样
+// 日志里只写消息，不写 error 自带的调用栈，因为日志自己已经有同一份调用栈
+func panicMismatch(skip int, format string, args ...any) {
+	cause := errors.Errorf(format, args...)
+	zaplog.LOGS.Skip(skip).WithOptions(zaplog.WithPanicCause(cause)).Panic("done", zap.String("error", cause.Error()))
 }
 
 // warnOnCause logs a warning when cause is not nil, skip has the same meaning as in panicOnCause
 // warnOnCause 在 cause 非空时打告警日志，skip 的含义同 panicOnCause
 func warnOnCause(cause error, skip int) {
 	if cause != nil {
-		zaplog.LOGS.Skip(skip).Warn("WARN", zap.Error(cause))
+		zaplog.LOGS.Skip(skip).Warn("done", zap.Error(cause))
 	}
 }
 
@@ -57,6 +70,6 @@ func warnOnCause(cause error, skip int) {
 // Fata 当出错时就是调用 log.Fatal 退出系统，当不出错时就不做任何事情
 func Fata(err error) {
 	if err != nil {
-		zaplog.LOGS.Skip1.Fatal("ERROR", zap.Error(err))
+		zaplog.LOGS.Skip1.Fatal("done", zap.Error(err))
 	}
 }

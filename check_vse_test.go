@@ -36,7 +36,7 @@ func TestVse_Mismatch(t *testing.T) {
 
 	name := VSE(filepath.Rel("/a", "/a/demo.txt"))
 	_, path, line, ok := runtime.Caller(0)
-	require.PanicsWithError(t, `SHOULD BE SAME BUT IS DIFFERENT. v="demo.txt" s="demo.go"`, func() { name.Equals("demo.go") })
+	require.PanicsWithError(t, `SHOULD BE SAME BUT IS DIFFERENT. v="demo.txt" want="demo.go"`, func() { name.Equals("demo.go") })
 	require.PanicsWithError(t, `SHOULD HAVE PREFIX BUT NOT. v="demo.txt" prefix="test"`, func() { name.HasPrefix("test") })
 	require.PanicsWithError(t, `SHOULD HAVE SUFFIX BUT NOT. v="demo.txt" suffix=".go"`, func() { name.HasSuffix(".go") })
 	require.PanicsWithError(t, `SHOULD CONTAIN SUB BUT NOT. v="demo.txt" sub="test"`, func() { name.Contains("test") })

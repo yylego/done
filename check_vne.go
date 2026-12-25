@@ -1,11 +1,9 @@
 package done
 
-import "github.com/pkg/errors"
-
-// numType defines the numeric type constraint.
-// numType 定义数字类型约束。
+// numType defines the numeric type constraint, including types based on numbers such as time.Duration.
+// numType 定义数字类型约束，包括 time.Duration 这类以数字为底层类型的类型。
 type numType interface {
-	int | int8 | int16 | int32 | int64 | uint8 | uint16 | uint32 | uint64 | uint | float32 | float64
+	~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~float32 | ~float64
 }
 
 // Vne wraps a numeric value and an error with numeric validation methods.
@@ -27,39 +25,43 @@ func VNE[V numType](val V, err error) *Vne[V] {
 // Gt ensures no error and a value that exceeds base, then returns the value.
 // Gt 确保无错误且值大于基准值，然后返回值。
 func (a *Vne[V]) Gt(base V) V {
-	if x := a.checkDone(2); x > base {
+	x := a.checkDone(2)
+	if x > base {
 		return x
-	} else {
-		panic(errors.Errorf("SHOULD BE x > BASE BUT NOT. x=%v BASE=%v", x, base))
 	}
+	panicMismatch(2, "SHOULD BE x > BASE BUT NOT. x=%v BASE=%v", x, base)
+	return x
 }
 
 // Lt ensures no error and value is less than base, then returns the value.
 // Lt 确保无错误且值小于基准值，然后返回值。
 func (a *Vne[V]) Lt(base V) V {
-	if x := a.checkDone(2); x < base {
+	x := a.checkDone(2)
+	if x < base {
 		return x
-	} else {
-		panic(errors.Errorf("SHOULD BE x < BASE BUT NOT. x=%v BASE=%v", x, base))
 	}
+	panicMismatch(2, "SHOULD BE x < BASE BUT NOT. x=%v BASE=%v", x, base)
+	return x
 }
 
 // Gte ensures no error and a value at least as large as base, then returns the value.
 // Gte 确保无错误且值大于等于基准值，然后返回值。
 func (a *Vne[V]) Gte(base V) V {
-	if x := a.checkDone(2); x >= base {
+	x := a.checkDone(2)
+	if x >= base {
 		return x
-	} else {
-		panic(errors.Errorf("SHOULD BE x >= BASE BUT NOT. x=%v BASE=%v", x, base))
 	}
+	panicMismatch(2, "SHOULD BE x >= BASE BUT NOT. x=%v BASE=%v", x, base)
+	return x
 }
 
 // Lte ensures no error and a value at most as large as base, then returns the value.
 // Lte 确保无错误且值小于等于基准值，然后返回值。
 func (a *Vne[V]) Lte(base V) V {
-	if x := a.checkDone(2); x <= base {
+	x := a.checkDone(2)
+	if x <= base {
 		return x
-	} else {
-		panic(errors.Errorf("SHOULD BE x <= BASE BUT NOT. x=%v BASE=%v", x, base))
 	}
+	panicMismatch(2, "SHOULD BE x <= BASE BUT NOT. x=%v BASE=%v", x, base)
+	return x
 }

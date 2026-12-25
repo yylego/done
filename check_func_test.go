@@ -51,6 +51,7 @@ func TestSoft(t *testing.T) {
 	entries := logs.TakeAll()
 	require.Len(t, entries, 1)
 	require.Equal(t, zapcore.WarnLevel, entries[0].Level)
+	require.Equal(t, "done", entries[0].Message)
 	require.Equal(t, path, entries[0].Caller.File)
 	require.Equal(t, line+1, entries[0].Caller.Line)
 }
@@ -77,6 +78,7 @@ func TestFata(t *testing.T) {
 	entries := logs.TakeAll()
 	require.Len(t, entries, 1)
 	require.Equal(t, zapcore.FatalLevel, entries[0].Level)
+	require.Equal(t, "done", entries[0].Message)
 	require.Equal(t, path, entries[0].Caller.File)
 	require.Equal(t, line+1, entries[0].Caller.Line)
 }
@@ -112,6 +114,7 @@ func TestLogSite(t *testing.T) {
 	require.Len(t, entries, 15)
 	for idx, entry := range entries {
 		require.Equal(t, zapcore.PanicLevel, entry.Level)
+		require.Equal(t, "done", entry.Message)
 		require.Equal(t, path, entry.Caller.File)
 		require.Equal(t, line+1+idx, entry.Caller.Line)
 	}
